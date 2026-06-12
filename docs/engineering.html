@@ -76,7 +76,7 @@ img{max-width:100%;border-radius:10px;border:1px solid var(--border);}
 
 ## TL;DR arsitektur
 
-Semua "JST" di Soal 1 & 2 adalah **single-layer perceptron** (tanpa hidden layer):
+Semua "JST" di Perintah 1 & 2 adalah **single-layer perceptron** (tanpa hidden layer):
 
 ```
 ŷ = σ(XW + b)          # X:(N,Din)  W:(Din,Dout)  b:(Dout,)  ŷ:(N,Dout)
@@ -85,7 +85,7 @@ optimizer = full-batch gradient descent, η konstan
 ```
 
 Bukan "deep" — sengaja, supaya gradien bisa diturunkan tangan & dicocokkan dengan referensi.
-Soal 5 (Keras) adalah versi MLP "beneran" (punya hidden layer + autodiff).
+Perintah 5 (Keras) adalah versi MLP "beneran" (punya hidden layer + autodiff).
 
 ```mermaid
 flowchart LR
@@ -129,7 +129,7 @@ $$E = \frac{1}{N}\sum_{n}\frac{1}{2}\sum_{j}(t_{nj}-\hat y_{nj})^2$$
 > **Catatan desain:** MSE + sigmoid itu **bukan** pilihan ideal untuk klasifikasi — kombinasi
 > *softmax + cross-entropy* lebih baik karena gradiennya tidak mengandung faktor `ŷ(1−ŷ)`
 > yang bikin *vanishing gradient* saat unit jenuh. Di sini MSE dipakai **sengaja** agar persis
-> mengikuti tutorial referensi (Soal 1/2). Soal 5 (Keras) memakai `sparse_categorical_crossentropy`
+> mengikuti tutorial referensi (Perintah 1/2). Perintah 5 (Keras) memakai `sparse_categorical_crossentropy`
 > yang lebih tepat.
 
 ---
@@ -208,7 +208,7 @@ flowchart TD
 
 ## 5. Numerical verification (kenapa hasil bisa dipercaya)
 
-Soal 1 menjalankan **satu iterasi dengan bobot persis referensi**, lalu `assert` terhadap
+Perintah 1 menjalankan **satu iterasi dengan bobot persis referensi**, lalu `assert` terhadap
 angka tutorial:
 
 ```python
@@ -225,7 +225,7 @@ finite-difference `(E(w+ε)−E(w−ε))/2ε`).
 
 ---
 
-## 6. Feature scaling (Soal 2) — conditioning
+## 6. Feature scaling (Perintah 2) — conditioning
 
 Data ikan: `panjang∈[44,67]`, `berat∈[1.5,3.2]`. Tanpa scaling, `z = Σwⱼxⱼ` didominasi
 panjang → `|z|` besar → sigmoid jenuh → `σ'=ŷ(1−ŷ)≈0` → gradien hilang → training mandek.
@@ -241,9 +241,9 @@ stabil & cepat. Ini isu numerik klasik, bukan sekadar "biar rapi".
 
 ---
 
-## 7. Soal 3 — aljabar linear sebagai backbone
+## 7. Perintah 3 — aljabar linear sebagai backbone
 
-JST = rangkaian operasi tensor. Soal 3 mengisolasi primitifnya:
+JST = rangkaian operasi tensor. Perintah 3 mengisolasi primitifnya:
 
 | Operasi | Shape | Catatan |
 |---------|-------|---------|
@@ -251,14 +251,14 @@ JST = rangkaian operasi tensor. Soal 3 mengisolasi primitifnya:
 | `C @ D` | `(2,3)@(3,2)→(2,2)` | kontraksi: inner-dim harus sama |
 | `Aᵀ`, `Cᵀ` | `(2,2)`, `(3,2)` | `(MN)ᵀ = NᵀMᵀ` |
 
-Soal meminta `(2×2)ᵀ × (2×3)ᵀ` → `(2×2)@(3×2)` **non-conformable**. Notebook menjelaskan
+Perintah meminta `(2×2)ᵀ × (2×3)ᵀ` → `(2×2)@(3×2)` **non-conformable**. Notebook menjelaskan
 aturan dimensi + menunjukkan urutan valid `Cᵀ@Aᵀ` dan memverifikasi identitas
 `(A@C)ᵀ == Cᵀ@Aᵀ` secara programatik. (Detail "kolom kiri == baris kanan" inilah yang
 sama persis dipakai di `X@W`.)
 
 ---
 
-## 8. Soal 4 — OLS / Linear Regression
+## 8. Perintah 4 — OLS / Linear Regression
 
 Regresi linear: cari `θ` yang meminimalkan `‖Xθ − y‖²`. Closed-form (normal equation):
 
@@ -275,7 +275,7 @@ berisiko (asumsi linearitas berlanjut).
 
 ---
 
-## 9. Soal 5 — Keras: apa yang di-abstraksi
+## 9. Perintah 5 — Keras: apa yang di-abstraksi
 
 ```python
 model = Sequential([
@@ -289,7 +289,7 @@ model.compile(optimizer=Adam(0.05),
 
 Pemetaan manual → framework:
 
-| Manual (Soal 1/2) | Keras (Soal 5) |
+| Manual (Perintah 1/2) | Keras (Perintah 5) |
 |---|---|
 | `forward()` tulis tangan | `model(X)` |
 | derivasi `δ, gradW` tangan | **autodiff** (`tf.GradientTape`) |
@@ -311,7 +311,7 @@ Yang Keras tambahkan & kenapa relevan: **autodiff** (tak perlu turunkan gradien 
   Loop hanya di sumbu epoch.
 - **Kompleksitas:** forward+backward per epoch = `O(N·Din·Dout)`. Trivial di sini; pola
   sama men-scale ke batch besar via mini-batch.
-- **Separation of concerns:** `sigmoid/forward/mse` reusable lintas Soal 1 & 2; `train_jst`
+- **Separation of concerns:** `sigmoid/forward/mse` reusable lintas Perintah 1 & 2; `train_jst`
   generik atas `(Din,Dout)`.
 - **Reproducible build pipeline** (semua di `scripts/`):
 

@@ -69,7 +69,7 @@ img{max-width:100%;border-radius:10px;border:1px solid var(--border);}
 
 <script id="md-src" type="text/markdown"># Penjelasan Lengkap UTS Deep Learning (dari Nol)
 
-> Dokumen ini menjelaskan **semua** konsep di balik 6 soal, dianggap kamu belum pernah
+> Dokumen ini menjelaskan **semua** konsep di balik 6 perintah, dianggap kamu belum pernah
 > belajar Deep Learning sama sekali. Banyak analogi sehari-hari + diagram. Cocok dibaca
 > sambil menyiapkan demo. (Catatan: file ini **tidak** ikut dikumpulkan, hanya untuk belajar.)
 
@@ -82,7 +82,7 @@ img{max-width:100%;border-radius:10px;border:1px solid var(--border);}
 6. [Backward Propagation (proses memperbaiki diri)](#6-backward-propagation)
 7. [Training / Epoch (mengulang sampai pintar)](#7-training--epoch)
 8. [Istilah pendukung: sigmoid, one-hot, normalisasi](#8-istilah-pendukung)
-9. [Penjelasan tiap soal](#9-penjelasan-tiap-soal)
+9. [Penjelasan tiap perintah](#9-penjelasan-tiap-perintah)
 10. [Ringkasan untuk demo](#10-ringkasan-untuk-demo)
 
 ---
@@ -135,7 +135,7 @@ flowchart TD
     style D fill:#7CF6C3,color:#000
 ```
 
-Inti kalimat soal *"hasil Backward Propagation dipakai kembali pada Forward Propagation"*
+Inti kalimat perintah *"hasil Backward Propagation dipakai kembali pada Forward Propagation"*
 = **murid yang sudah dikoreksi, menebak lagi dengan pikiran yang sudah diperbaiki.** Diulang
 terus sampai pintar.
 
@@ -143,7 +143,7 @@ terus sampai pintar.
 
 ## 3. Bagian-bagian JST
 
-JST paling sederhana (yang kita pakai di soal 1 & 2) punya **2 lapisan**: lapisan **input**
+JST paling sederhana (yang kita pakai di perintah 1 & 2) punya **2 lapisan**: lapisan **input**
 dan lapisan **output**. Tiap garis penghubung punya **bobot (w)**, tiap neuron output punya
 **bias (b)**.
 
@@ -195,7 +195,7 @@ flowchart LR
     style C fill:#CDFB45,color:#000
 ```
 
-**Contoh nyata dari notebook (Soal 1):** batu spesial `x=[1, 2, 0.5]`, dengan bobot awal:
+**Contoh nyata dari notebook (Perintah 1):** batu spesial `x=[1, 2, 0.5]`, dengan bobot awal:
 - `z1 = 0.2·1 + 0.3·2 + 0.3·0.5 = 0.95` → `y1 = sigmoid(0.95) = 0.721`
 - `z2 = 0.3·1 + 0.1·2 + 0.2·0.5 = 0.60` → `y2 = sigmoid(0.60) = 0.645`
 
@@ -216,7 +216,7 @@ keras), jumlahkan.
 > **Analogi:** nilai ujian "seberapa meleset". Makin kecil E makin bagus. **Tujuan latihan
 > adalah membuat E sekecil mungkin.**
 
-Contoh Soal 1: target batu spesial = `[0, 1]`, tebakan `[0.721, 0.645]`:
+Contoh Perintah 1: target batu spesial = `[0, 1]`, tebakan `[0.721, 0.645]`:
 
 $$E = \tfrac{1}{2}\big((0-0.721)^2 + (1-0.645)^2\big) = 0.322$$
 
@@ -233,7 +233,7 @@ Lalu kita geser bobot ke arah yang **menurunkan** error:
 
 $$w_{baru} = w_{lama} - \eta \times \frac{\partial E}{\partial w}$$
 
-- $\eta$ (eta) = **learning rate**, di soal ini 0.5. Seberapa besar langkah perbaikan.
+- $\eta$ (eta) = **learning rate**, di perintah ini 0.5. Seberapa besar langkah perbaikan.
 - Tanda minus = "melawan arah naiknya error" = menuruni bukit menuju lembah (error minimum).
 
 ```mermaid
@@ -263,7 +263,7 @@ Hasil akhir rumusnya (sudah disederhanakan di notebook):
 
 $$\frac{\partial E}{\partial w_{ij}} = -(t_j - y_j)\cdot y_j(1-y_j)\cdot x_i$$
 
-**Contoh Soal 1** (bobot `w11`): `−(0−0.721)·0.721·(1−0.721)·1 = 0.145`. Maka
+**Contoh Perintah 1** (bobot `w11`): `−(0−0.721)·0.721·(1−0.721)·1 = 0.145`. Maka
 `w11_baru = 0.2 − 0.5×0.145 = 0.1275`. Begitu untuk **semua** bobot & bias.
 
 > Catatan kecil: tutorial menulis angka antara `0.1587` (salah ketik); yang benar `0.1450` —
@@ -289,10 +289,10 @@ flowchart TD
     style Ba fill:#7CF6C3,color:#000
 ```
 
-Di Soal 1 kita ulang **3000 epoch**. Hasilnya error turun `0.22 → 0.01` dan tebakan jadi
+Di Perintah 1 kita ulang **3000 epoch**. Hasilnya error turun `0.22 → 0.01` dan tebakan jadi
 **100% benar**. Grafik error yang menurun (di slide) adalah bukti murid makin pintar.
 
-> **Analogi:** seperti latihan soal berulang-ulang. Sekali latihan tidak langsung jago;
+> **Analogi:** seperti latihan perintah berulang-ulang. Sekali latihan tidak langsung jago;
 > ribuan kali latihan + koreksi → jago.
 
 ---
@@ -324,7 +324,7 @@ vektor angka. Tiap kelas = satu posisi yang bernilai 1, sisanya 0.
 
 > **Analogi:** lembar jawaban pilihan ganda — hanya **satu** bulatan yang dihitamkan.
 
-### c. Normalisasi (penting di Soal 2)
+### c. Normalisasi (penting di Perintah 2)
 Menyamakan **skala** fitur. Di data ikan, panjang ~60 sedangkan berat ~3. Tanpa disamakan,
 panjang akan "mendominasi" dan membuat sigmoid jenuh (macet belajar). Kita ubah jadi skala
 seimbang dulu (z-score).
@@ -341,30 +341,30 @@ flowchart LR
 
 ---
 
-## 9. Penjelasan Tiap Soal
+## 9. Penjelasan Tiap Perintah
 
 ```mermaid
 mindmap
   root((UTS Deep Learning))
-    Soal 1 Backprop Batuan
+    Perintah 1 Backprop Batuan
       JST manual 3 ke 2
-    Soal 2 Backprop Ikan
+    Perintah 2 Backprop Ikan
       JST manual 2 ke 3 plus normalisasi
-    Soal 3 Matriks
+    Perintah 3 Matriks
       NumPy jumlah kali transpose
-    Soal 4 Regresi Linear
+    Perintah 4 Regresi Linear
       scikit-learn harga padi
-    Soal 5 Neural Network
+    Perintah 5 Neural Network
       Keras TensorFlow
-    Soal 6 Referensi
+    Perintah 6 Acuan buku
 ```
 
-### Soal 1 — Forward/Backprop Data Batuan
+### Perintah 1 — Forward/Backprop Data Batuan
 Membedakan **Batu Biasa (Kelas I)** vs **Batu Spesial (Kelas II)** dari panjang, lebar, berat.
 JST **3 input → 2 output**, ditulis manual (NumPy). Kita buktikan dulu 1 langkah hitungan cocok
 dengan contoh, lalu latih 3000 epoch → akurasi 100%. **Ini jantung dari konsep bab 4–7 di atas.**
 
-### Soal 2 — Forward/Backprop Data Ikan
+### Perintah 2 — Forward/Backprop Data Ikan
 Sama persis konsepnya, tapi **2 input (panjang, berat) → 3 output (jenis 1,2,3)**. Tambahan
 penting: **normalisasi** karena skala fitur timpang. Hasil: akurasi 100%.
 
@@ -381,8 +381,8 @@ flowchart LR
     style j3 fill:#CDFB45,color:#000
 ```
 
-### Soal 3 — Operasi Matriks
-JST sebenarnya **penuh perkalian matriks** (semua bobot disusun sebagai matriks). Soal ini
+### Perintah 3 — Operasi Matriks
+JST sebenarnya **penuh perkalian matriks** (semua bobot disusun sebagai matriks). Perintah ini
 melatih dasarnya pakai NumPy:
 - **Penjumlahan** 2×2: elemen ketemu elemen.
 - **Perkalian** 2×3 · 3×2: baris ketemu kolom (syarat: kolom kiri = baris kanan).
@@ -398,7 +398,7 @@ flowchart LR
 
 > **Analogi transpose:** memutar tabel 90° — yang tadinya baris jadi kolom.
 
-### Soal 4 — Regresi Linear (Prediksi Harga Padi)
+### Perintah 4 — Regresi Linear (Prediksi Harga Padi)
 Bukan klasifikasi (memilih kelas), tapi **prediksi angka** (harga). Kita cari **garis lurus
 terbaik** yang melewati titik-titik data harga padi tiap tahun, lalu pakai garis itu untuk
 menebak harga tahun depan. Pakai library **scikit-learn** (`LinearRegression`).
@@ -415,10 +415,10 @@ flowchart LR
 > **Analogi:** menggambar satu garis lurus menembus kerumunan titik agar "sedekat mungkin"
 > ke semuanya, lalu memperpanjang garis itu untuk meramal masa depan.
 
-### Soal 5 — Neural Network dengan Keras
-Soal 1 & 2 kita tulis **manual** supaya paham mesinnya. Di dunia nyata, orang pakai
+### Perintah 5 — Neural Network dengan Keras
+Perintah 1 & 2 kita tulis **manual** supaya paham mesinnya. Di dunia nyata, orang pakai
 **framework** seperti **Keras/TensorFlow** yang sudah menyediakan forward+backward otomatis.
-Soal ini membangun ulang kasus ikan (soal 2) hanya dengan beberapa baris:
+Perintah ini membangun ulang kasus ikan (perintah 2) hanya dengan beberapa baris:
 
 ```python
 Sequential([
@@ -429,8 +429,8 @@ Sequential([
 
 ```mermaid
 flowchart LR
-    A["Manual (Soal 1,2)<br/>tulis sendiri tiap rumus"] --> B["Paham cara kerja"]
-    C["Keras (Soal 5)<br/>panggil fungsi siap pakai"] --> D["Cepat & praktis"]
+    A["Manual (Perintah 1,2)<br/>tulis sendiri tiap rumus"] --> B["Paham cara kerja"]
+    C["Keras (Perintah 5)<br/>panggil fungsi siap pakai"] --> D["Cepat & praktis"]
     style B fill:#7CF6C3,color:#000
     style D fill:#CDFB45,color:#000
 ```
@@ -440,9 +440,10 @@ Tambahan istilah:
 - **ReLU**: fungsi aktivasi modern (jika negatif jadi 0, jika positif tetap) — lebih cepat dari sigmoid.
 - **Softmax**: seperti sigmoid tapi untuk banyak kelas; total keyakinan semua kelas = 1 (100%).
 
-### Soal 6 — Referensi
-Pemetaan tiap soal ke materi: pertemuan 3/5/6 (JST), Chapter 6 (regresi), Chapter 7–8
-(neural network), buku *Deep Learning For Dummies*.
+### Perintah 6 — Acuan (bukan program)
+Perintah 6 **bukan program** — hanya arahan: *"Keseluruhan Chapter mengacu dari Buku Deep
+Learning For Dummies"*. Pemetaan perintah 1–5 ke materi: pertemuan 3/5/6 (JST), Chapter 6
+(regresi), Chapter 7–8 (neural network).
 
 ---
 
@@ -452,9 +453,9 @@ Kalau diminta menjelaskan saat demo, cukup kalimat ini:
 
 > "JST itu seperti **murid yang belajar menebak**. Ia **menebak** (forward), diukur
 > **seberapa salah** (error), lalu **guru mengoreksi** dan ia memperbaiki **bobot**-nya
-> (backward). Diulang ribuan kali (epoch) sampai tebakannya benar. Soal 1 & 2 saya tulis
-> **manual** agar terlihat mesinnya; Soal 5 pakai **Keras** versi praktisnya. Soal 3 dasar
-> **matriks** yang jadi tulang punggung JST, dan Soal 4 **regresi linear** untuk memprediksi
+> (backward). Diulang ribuan kali (epoch) sampai tebakannya benar. Perintah 1 & 2 saya tulis
+> **manual** agar terlihat mesinnya; Perintah 5 pakai **Keras** versi praktisnya. Perintah 3 dasar
+> **matriks** yang jadi tulang punggung JST, dan Perintah 4 **regresi linear** untuk memprediksi
 > angka (harga padi)."
 
 ```mermaid

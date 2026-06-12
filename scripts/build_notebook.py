@@ -22,8 +22,10 @@ md(r"""
 **Nama:** Aris Kurniawan &nbsp;&nbsp;|&nbsp;&nbsp; **NIM:** 2311510438
 &nbsp;&nbsp;|&nbsp;&nbsp; **Universitas Budi Luhur**
 
-Notebook ini berisi penyelesaian **6 perintah UTS Deep Learning**. Dibuat agar bisa
-dijalankan **lokal** (Jupyter) maupun di **Google Colab** (tinggal upload & Run All).
+Soal UTS terdiri dari **6 perintah**. Perintah **1–5 adalah program** yang dibuat di notebook
+ini; perintah **6 bukan program** — melainkan **arahan acuan** (seluruh materi mengacu buku
+*Deep Learning For Dummies*). Notebook dibuat agar bisa dijalankan **lokal** (Jupyter) maupun
+di **Google Colab** (tinggal upload & Run All).
 
 | No | Perintah | Pendekatan |
 |----|------|-----------|
@@ -32,7 +34,7 @@ dijalankan **lokal** (Jupyter) maupun di **Google Colab** (tinggal upload & Run 
 | 3 | Operasi Array / Matriks | NumPy |
 | 4 | Regresi Linear (prediksi harga padi) | scikit-learn |
 | 5 | Neural Network (studi kasus no.2) | **Keras / TensorFlow** |
-| 6 | Referensi | *Deep Learning For Dummies* + materi pertemuan 3,5,6 & Chapter 6,7,8 |
+| 6 | *(arahan acuan — bukan program)* | semua materi dari *Deep Learning For Dummies* |
 
 > **Konsep inti (perintah 1 & 2):** *"Hasil Backward Propagation dipakai kembali pada
 > Forward Propagation"* — artinya bobot yang sudah diperbaiki oleh backprop
@@ -52,7 +54,7 @@ np.set_printoptions(precision=4, suppress=True)
 print("NumPy", np.__version__, "siap.")
 """)
 
-# ============================================================ SOAL 1 - markdown
+# ============================================================ PERINTAH 1 - markdown
 md(r"""
 ---
 ## Perintah 1 — Forward & Backward Propagation (Data Batuan)
@@ -208,7 +210,7 @@ plt.show()
 print("Tersimpan: outputs/soal1_error.png")
 ''')
 
-# ============================================================ SOAL 2 - markdown
+# ============================================================ PERINTAH 2 - markdown
 md(r"""
 ---
 ## Perintah 2 — Forward & Backward Propagation (Data Ikan)
@@ -267,7 +269,7 @@ plt.show()
 print("Tersimpan: outputs/soal2_error.png")
 ''')
 
-# ============================================================ SOAL 3
+# ============================================================ PERINTAH 3
 md(r"""
 ---
 ## Perintah 3 — Operasi Array / Vektor (Matriks) dengan NumPy
@@ -319,7 +321,7 @@ print("\nVerifikasi (A @ C)ᵀ == Cᵀ @ Aᵀ :",
       np.array_equal((A @ C).T, C.T @ A.T))
 ''')
 
-# ============================================================ SOAL 4
+# ============================================================ PERINTAH 4
 md(r"""
 ---
 ## Perintah 4 — Regresi Linear: Prediksi Harga Padi (scikit-learn)
@@ -365,7 +367,7 @@ plt.show()
 print("Tersimpan: outputs/soal4_regresi.png")
 ''')
 
-# ============================================================ SOAL 5
+# ============================================================ PERINTAH 5
 md(r"""
 ---
 ## Perintah 5 — Neural Network dengan Keras / TensorFlow
@@ -419,12 +421,14 @@ plt.show()
 print("Tersimpan: outputs/soal5_training.png")
 ''')
 
-# ============================================================ SOAL 6
+# ============================================================ PERINTAH 6
 md(r"""
 ---
-## Perintah 6 — Referensi
+## Perintah 6 — Acuan *(arahan, bukan program)*
 
-Seluruh materi mengacu pada buku ***Deep Learning For Dummies*** beserta materi pertemuan kuliah:
+Perintah ke-6 berbunyi: *"Keseluruhan Chapter mengacu dari Buku Deep Learning For Dummies"* —
+ini **bukan program** yang dikerjakan, melainkan **arahan** bahwa seluruh materi perintah 1–5
+bersumber dari buku tersebut. Pemetaannya:
 
 | Perintah | Konsep | Acuan |
 |------|--------|-------|

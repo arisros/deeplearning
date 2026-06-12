@@ -287,7 +287,7 @@ mindmap
       scikit-learn harga padi
     Perintah 5 Neural Network
       Keras TensorFlow
-    Perintah 6 Referensi
+    Perintah 6 Acuan buku
 ```
 
 ### Perintah 1 — Forward/Backprop Data Batuan
@@ -371,9 +371,10 @@ Tambahan istilah:
 - **ReLU**: fungsi aktivasi modern (jika negatif jadi 0, jika positif tetap) — lebih cepat dari sigmoid.
 - **Softmax**: seperti sigmoid tapi untuk banyak kelas; total keyakinan semua kelas = 1 (100%).
 
-### Perintah 6 — Referensi
-Pemetaan tiap perintah ke materi: pertemuan 3/5/6 (JST), Chapter 6 (regresi), Chapter 7–8
-(neural network), buku *Deep Learning For Dummies*.
+### Perintah 6 — Acuan (bukan program)
+Perintah 6 **bukan program** — hanya arahan: *"Keseluruhan Chapter mengacu dari Buku Deep
+Learning For Dummies"*. Pemetaan perintah 1–5 ke materi: pertemuan 3/5/6 (JST), Chapter 6
+(regresi), Chapter 7–8 (neural network).
 
 ---
 

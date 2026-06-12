@@ -16,7 +16,11 @@ Berisi penyelesaian 6 perintah UTS Deep Learning dalam satu notebook:
 | 3 | Operasi Array/Matriks (penjumlahan, perkalian, transpose) | NumPy |
 | 4 | Regresi Linear — prediksi harga padi | scikit-learn |
 | 5 | Neural Network (studi kasus no.2) | Keras / TensorFlow |
-| 6 | Referensi | *Deep Learning For Dummies*, Ch. 6–8 |
+| 6 | *(arahan acuan — bukan program)* | semua materi dari *Deep Learning For Dummies* |
+
+> **Catatan:** soal UTS terdiri dari 6 perintah. Perintah **1–5 adalah program** (dikerjakan di
+> notebook); perintah **6 bukan program** — hanya arahan bahwa seluruh materi mengacu buku
+> *Deep Learning For Dummies*.
 
 > Perintah 1 menyertakan **validasi 1 iterasi manual** yang hasilnya cocok 100% dengan
 > contoh perhitungan (`y=[0.721, 0.645]`, `E=0.322` → setelah backprop `E=0.238`).
