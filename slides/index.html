@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UTS Deep Learning — Aris Kurniawan</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#0A0B0A; --bg-soft:#111311; --surface:rgba(255,255,255,.04);
+  --border:rgba(255,255,255,.10); --text:#EDEFEA; --muted:#9AA29A;
+  --accent:#CDFB45; --accent-2:#7CF6C3; --accent-glow:rgba(205,251,69,.22);
+}
+.reveal{ font-family:'Space Grotesk',Inter,sans-serif; font-size:25px; color:var(--text); }
+.reveal .slides section{ text-align:left; }
+.reveal h1,.reveal h2,.reveal h3{ font-family:'Space Grotesk',sans-serif; color:var(--text);
+  letter-spacing:-.02em; text-transform:none; font-weight:700; line-height:1.1; }
+.reveal h1{ font-size:3.0em; } .reveal h2{ font-size:1.55em; } .reveal h3{ font-size:1.05em; }
+.reveal section{ background:transparent; }
+.reveal .backgrounds{ background:var(--bg); }
+code,.mono{ font-family:'JetBrains Mono',monospace; }
+.reveal a{ color:var(--accent); }
+html,body{ background:var(--bg); }
+.glow{ position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:radial-gradient(60% 50% at 70% 20%, var(--accent-glow), transparent 60%),
+             radial-gradient(40% 40% at 15% 85%, rgba(124,246,195,.10), transparent 60%); }
+.eyebrow{ font-family:'JetBrains Mono',monospace; text-transform:uppercase;
+  letter-spacing:.28em; font-size:.55em; color:var(--accent); margin-bottom:.6em; }
+.chip{ display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.5em;
+  text-transform:uppercase; letter-spacing:.15em; color:var(--accent);
+  border:1px solid var(--accent); border-radius:999px; padding:.28em .9em; margin-bottom:.4em; }
+.bar{ width:64px; height:3px; background:var(--accent); border:none; margin:.3em 0 .7em; }
+.card{ background:var(--surface); border:1px solid var(--border); border-radius:16px;
+  padding:.8em 1em; backdrop-filter:blur(6px); }
+.grid{ display:grid; gap:.8em; }
+.cols-2{ grid-template-columns:1fr 1fr; align-items:center; }
+.muted{ color:var(--muted); } .accent{ color:var(--accent); } .accent2{ color:var(--accent-2); }
+.big-num{ font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--accent);
+  font-size:2.2em; line-height:1; }
+.reveal ul{ margin-left:.9em; } .reveal li{ margin:.28em 0; font-size:.92em; }
+.reveal table{ font-size:.66em; border-collapse:collapse; width:100%; margin:.2em 0;
+  background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+.reveal table th,.reveal table td{ border:1px solid var(--border); padding:.5em .75em; }
+.reveal table th{ color:var(--accent); background:rgba(205,251,69,.07); font-weight:600; }
+.reveal table tr:nth-child(even) td{ background:rgba(255,255,255,.025); }
+.reveal table td:first-child,.reveal table th:first-child{ color:var(--muted); }
+figure{ margin:0; } figure img{ border-radius:12px; border:1px solid var(--border);
+  background:#fff; display:block; max-height:58vh; margin:0 auto; }
+figcaption{ font-family:'JetBrains Mono',monospace; font-size:.5em; color:var(--muted);
+  margin-top:.5em; text-align:center; }
+.reveal pre{ box-shadow:none; width:100%; margin:.4em 0; }
+.reveal pre code{ display:block; white-space:pre; overflow:auto; line-height:1.55;
+  font-family:'JetBrains Mono',monospace; background:var(--bg-soft); color:var(--text);
+  border:1px solid var(--border); border-radius:12px; padding:.85em 1em; font-size:.8em; }
+.reveal .progress{ color:var(--accent); } .reveal .controls{ color:var(--accent); }
+.reveal .slide-number{ background:transparent; color:var(--muted);
+  font-family:'JetBrains Mono',monospace; font-size:13px; right:24px; bottom:18px; }
+.reveal .slide-number a{ color:var(--muted); }
+.katex{ color:var(--text); }
+/* mermaid di dalam slide */
+.reveal .mermaid{ background:transparent; display:flex; justify-content:center; margin:.2em 0; }
+.reveal .mermaid svg{ max-height:52vh; height:auto !important; width:auto; max-width:100%; }
+.note{ font-size:.82em; color:var(--muted); margin-top:.5em; }
+.cols-2.top{ align-items:start; }
+.reveal .slides section.hero{ padding-top:12vh; }
+/* slide non-cover: konten mulai dari atas biar konsisten & tidak overlap */
+.reveal .slides section{ height:100%; }
+/* PDF export tetap bertema gelap */
+@media print{
+  *{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+  html.print-pdf, html.print-pdf body, html.print-pdf .reveal,
+  html.print-pdf .reveal .slides, html.print-pdf .reveal .slides section,
+  html.print-pdf .reveal .pdf-page, html.print-pdf .reveal .slide-background{
+    background:#0A0B0A !important; }
+}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="reveal"><div class="slides">
+
+<!-- 1. COVER -->
+<section data-auto-animate class="hero">
+  <div class="eyebrow">UTS · Deep Learning · Genap 2025/2026</div>
+  <h1>Forward &amp;<br><span class="accent">Backpropagation</span></h1>
+  <hr class="bar">
+  <p class="muted">Jaringan Syaraf Tiruan, Operasi Matriks, Regresi Linear &amp; Neural Network</p>
+  <p class="mono" style="margin-top:1.1em;font-size:.8em">
+    <span class="accent">Aris Kurniawan</span> &nbsp;·&nbsp; NIM 2311510438<br>
+    <span class="muted">Universitas Budi Luhur</span></p>
+</section>
+
+<!-- 2. KONSEP / RUMUS -->
+<section>
+  <span class="chip">Konsep Dasar</span>
+  <h2>Forward &amp; Backward Propagation</h2>
+  <hr class="bar">
+  <div class="grid cols-2">
+    <div class="card">
+      <h3 class="accent">1 · Forward (menebak)</h3>
+      <p>\( z_j=\sum_i w_{ij}x_i+b_j \)</p>
+      <p>\( y_j=\sigma(z_j)=\dfrac{1}{1+e^{-z_j}} \)</p>
+      <p>Error: \( E=\tfrac12\sum_j (t_j-y_j)^2 \)</p>
+    </div>
+    <div class="card">
+      <h3 class="accent">2 · Backward (memperbaiki)</h3>
+      <p>\( \dfrac{\partial E}{\partial w_{ij}}=-(t_j-y_j)\,y_j(1-y_j)\,x_i \)</p>
+      <p>\( w^{baru}=w^{lama}-\eta\,\dfrac{\partial E}{\partial w} \)</p>
+    </div>
+  </div>
+  <p class="note">Inti: bobot hasil <span class="accent">backward</span> dipakai lagi di
+    <span class="accent">forward</span> berikutnya — itulah <b>1 iterasi training</b>.</p>
+</section>
+
+<!-- 3. APA YANG TERJADI TIAP ITERASI (sequence) -->
+<section>
+  <span class="chip">Mekanisme</span>
+  <h2>Apa yang Terjadi Tiap Iterasi?</h2>
+  <hr class="bar">
+  <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    participant D as Data (x, t)
+    participant N as JST (W, b)
+    participant L as Loss E
+    loop setiap epoch
+        D->>N: forward — ŷ = σ(xW + b)
+        N->>L: hitung error E = ½Σ(t − ŷ)²
+        L-->>N: backward — gradien ∂E/∂W
+        N->>N: update — W = W − η·∂E/∂W
+    end
+    N-->>D: prediksi membaik (error ↓, akurasi ↑)
+  </pre>
+  <p class="note">Forward → Error → Backward → Update, diulang ribuan kali sampai error kecil.</p>
+</section>
+
+<!-- 4. SOAL 1 dataset + penjelasan -->
+<section>
+  <span class="chip">Perintah 1</span>
+  <h2>JST Klasifikasi Batuan <span class="muted" style="font-size:.5em">3 → 2</span></h2>
+  <hr class="bar">
+  <div class="grid cols-2 top">
+    <div>
+      <p style="font-size:.85em">Membedakan <span class="accent">Kelas I</span> (biasa) vs
+        <span class="accent">Kelas II</span> (spesial) dari panjang, lebar, berat.</p>
+      <ul>
+        <li>3 input → 2 output, aktivasi sigmoid</li>
+        <li>label <b>one-hot</b>: I=<span class="mono">[1,0]</span>, II=<span class="mono">[0,1]</span></li>
+        <li>learning rate η = 0.5</li>
+      </ul>
+    </div>
+    <table>
+      <tr><th></th><th>Pjg</th><th>Lbr</th><th>Brt</th><th>Kelas</th></tr>
+      <tr><td>batu#1</td><td>1</td><td>2</td><td>0.5</td><td>I</td></tr>
+      <tr><td>batu#2</td><td>1</td><td>1</td><td>1</td><td>II</td></tr>
+      <tr><td>batu#3</td><td>1</td><td>1</td><td>0.75</td><td>I</td></tr>
+      <tr><td>#4</td><td>2</td><td>2</td><td>3</td><td>II</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 5. SOAL 1 satu iterasi dengan ANGKA (flowchart) -->
+<section>
+  <span class="chip">Perintah 1 · Jejak 1 Iterasi</span>
+  <h2>Dari Tebakan ke Perbaikan</h2>
+  <hr class="bar">
+  <pre class="mermaid">
+flowchart LR
+    X["input<br/>x = [1, 2, 0.5]"] --> Z["z = xW+b<br/>[0.95, 0.60]"]
+    Z --> Y["ŷ = σ(z)<br/>[0.721, 0.645]"]
+    Y --> E["error<br/>E = 0.322"]
+    E --> B["backward<br/>∂E/∂w, ∂E/∂b"]
+    B --> U["update bobot<br/>w11: 0.2 → 0.1275"]
+    U --> Y2["forward lagi<br/>ŷ = [0.622, 0.701]"]
+    Y2 --> E2["error baru<br/>E = 0.238 ↓"]
+    style E fill:#3a2a00,color:#fff
+    style E2 fill:#CDFB45,color:#000
+    style U fill:#0e2a22,color:#7CF6C3
+  </pre>
+  <p class="note">Satu iterasi sudah menurunkan error <b>0.322 → 0.238</b>. Cocok 100% dengan contoh referensi.</p>
+</section>
+
+<!-- 6. SOAL 1 hasil -->
+<section>
+  <span class="chip">Perintah 1 · Hasil Training</span>
+  <h2>Error Menurun → Akurasi <span class="accent">100%</span></h2>
+  <hr class="bar">
+  <figure>
+    <img src="../outputs/soal1_error.png" alt="Penurunan error perintah 1">
+    <figcaption>3000 epoch · error 0.22 → 0.01 · semua 4 batu terklasifikasi benar</figcaption>
+  </figure>
+</section>
+
+<!-- 7. SOAL 2 penjelasan + normalisasi -->
+<section>
+  <span class="chip">Perintah 2</span>
+  <h2>JST Klasifikasi Ikan <span class="muted" style="font-size:.5em">2 → 3</span></h2>
+  <hr class="bar">
+  <div class="grid cols-2">
+    <div>
+      <p style="font-size:.85em">Prediksi <span class="accent">3 jenis ikan</span> dari panjang &amp; berat.</p>
+      <p class="note" style="margin-top:.2em"><b>Masalah:</b> panjang (~60) ≫ berat (~3) →
+        sigmoid jenuh, gradien hilang.</p>
+      <pre class="mermaid">
+flowchart LR
+    A["panjang 44–67<br/>berat 1.5–3.2<br/>(timpang)"] --> B["standardisasi<br/>z-score"]
+    B --> C["skala seimbang<br/>−1.5 … 1.5"]
+    style C fill:#CDFB45,color:#000
+      </pre>
+    </div>
+    <figure>
+      <img src="../outputs/soal2_error.png" alt="Error perintah 2" style="max-height:42vh">
+      <figcaption>error 0.32 → 0.03 · akurasi 100%</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 8. SOAL 3 -->
+<section>
+  <span class="chip">Perintah 3</span>
+  <h2>Operasi Array / Matriks</h2>
+  <hr class="bar">
+  <div class="grid cols-2">
+    <div class="card">
+      <p class="eyebrow">Penjumlahan 2×2</p>
+      <p class="mono" style="font-size:.68em">[[1,2],[3,4]]+[[5,6],[7,8]]<br>= [[6,8],[10,12]]</p>
+      <p class="eyebrow" style="margin-top:.6em">Perkalian 2×3 · 3×2</p>
+      <p class="mono" style="font-size:.68em">→ [[58,64],[139,154]]</p>
+      <p class="note">Operasi <span class="accent">XW</span> di JST = perkalian matriks yang sama.</p>
+    </div>
+    <div class="card">
+      <p class="eyebrow">Transpose &amp; aturan dimensi</p>
+      <pre class="mermaid">
+flowchart LR
+    A["A : 2×3"] --> M{"inner-dim sama?<br/>3 = 3 ✓"}
+    B["B : 3×2"] --> M
+    M --> R["hasil 2×2"]
+    style R fill:#CDFB45,color:#000
+      </pre>
+      <p class="note">\((MN)^\mathsf{T}=N^\mathsf{T}M^\mathsf{T}\) — terverifikasi di kode.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9. SOAL 4 -->
+<section>
+  <span class="chip">Perintah 4 · scikit-learn</span>
+  <h2>Regresi Linear — Harga Padi</h2>
+  <hr class="bar">
+  <div class="grid cols-2">
+    <figure>
+      <img src="../outputs/soal4_regresi.png" alt="Regresi linear" style="max-height:48vh">
+      <figcaption>garis terbaik menembus titik data</figcaption>
+    </figure>
+    <div>
+      <p style="font-size:.85em">Cari garis \(y=a\cdot tahun+b\) yang paling dekat ke semua titik,
+        lalu ekstrapolasi.</p>
+      <p class="big-num">R² 0.99</p>
+      <p class="muted" style="font-size:.78em">naik ±Rp 341/tahun</p>
+      <p class="mono" style="font-size:.7em;line-height:1.6;margin-top:.4em">
+        2025 → Rp 7.473<br>2026 → Rp 7.814<br>2027 → Rp 8.155</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10. SOAL 5 -->
+<section>
+  <span class="chip">Perintah 5 · Keras / TensorFlow</span>
+  <h2>Neural Network — Framework</h2>
+  <hr class="bar">
+  <div class="grid cols-2 top">
+    <div>
+      <p style="font-size:.82em">Kasus ikan (Perintah 2) dibangun ulang dengan <b>Keras</b>.
+        Forward + backward dihitung <b>otomatis</b> (autodiff) — kita cukup mendefinisikan layer.</p>
+      <pre><code>model = Sequential([
+  Dense(8, activation='relu'),
+  Dense(3, activation='softmax'),
+])</code></pre>
+      <p class="mono accent" style="font-size:.82em;margin-top:.6em">→ akurasi 100% · loss 0.002</p>
+    </div>
+    <div>
+      <p class="eyebrow" style="margin-bottom:.2em">Manual vs Framework</p>
+      <pre class="mermaid">
+flowchart TB
+    M["Manual (Perintah 1, 2)<br/>turunkan gradien sendiri"] --> P["paham mesinnya"]
+    K["Keras (Perintah 5)<br/>autodiff + optimizer Adam"] --> Q["cepat &amp; praktis"]
+    style P fill:#0e2a22,color:#7CF6C3
+    style Q fill:#CDFB45,color:#000
+      </pre>
+    </div>
+  </div>
+  <p class="note">Esensi loop training identik dengan Perintah 1 — Keras hanya menyembunyikan derivasi gradiennya.</p>
+</section>
+
+<!-- 11. REFERENSI -->
+<section>
+  <span class="chip">Perintah 6</span>
+  <h2>Referensi</h2>
+  <hr class="bar">
+  <table>
+    <tr><th>Perintah</th><th>Konsep</th><th>Acuan</th></tr>
+    <tr><td>1 &amp; 2</td><td>Forward &amp; Backward Propagation</td><td>Pertemuan 3, 5, 6</td></tr>
+    <tr><td>3</td><td>Array / operasi matriks</td><td>Aljabar linear</td></tr>
+    <tr><td>4</td><td>Regresi Linear (Sklearn)</td><td>Chapter 6</td></tr>
+    <tr><td>5</td><td>Neural Network (Keras)</td><td>Chapter 7–8</td></tr>
+  </table>
+  <p class="note" style="margin-top:.8em">Buku <i>Deep Learning For Dummies</i> · structilmy.com ·
+    Samuel Sena (Medium) · e-Learning Budi Luhur</p>
+</section>
+
+<!-- 12. PENUTUP -->
+<section data-auto-animate class="hero">
+  <div class="eyebrow">Terima Kasih</div>
+  <h1>Demo <span class="accent">Live</span></h1>
+  <hr class="bar">
+  <p class="muted">Notebook: <span class="mono">uts_deep_learning.ipynb</span> — Run All</p>
+  <p class="mono" style="margin-top:1em;font-size:.8em"><span class="accent">Aris Kurniawan</span> · 2311510438</p>
+</section>
+
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+  mermaid.initialize({ startOnLoad:false, theme:'dark', securityLevel:'loose',
+    themeVariables:{
+      primaryColor:'#111311', primaryBorderColor:'#CDFB45', primaryTextColor:'#EDEFEA',
+      lineColor:'#9AA29A', secondaryColor:'#0A0B0A', tertiaryColor:'#0A0B0A',
+      fontFamily:'JetBrains Mono, monospace', actorBkg:'#111311', actorBorder:'#CDFB45',
+      actorTextColor:'#EDEFEA', signalColor:'#9AA29A', signalTextColor:'#EDEFEA',
+      noteBkgColor:'#0e2a22', noteTextColor:'#7CF6C3' }
+  });
+  Reveal.initialize({ hash:true, transition:'slide', controlsColor:'#CDFB45',
+    center:false, width:1280, height:720, margin:0.045, slideNumber:'c/t' }).then(function(){
+      return mermaid.run({ querySelector:'.reveal .mermaid' });
+  }).then(function(){
+      renderMathInElement(document.body, { delimiters:[
+        {left:'\\(',right:'\\)',display:false}, {left:'$$',right:'$$',display:true} ] });
+      Reveal.layout();
+  });
+</script>
+</body>
+</html>
