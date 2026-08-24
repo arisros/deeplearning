@@ -251,51 +251,54 @@ flowchart LR
 <!-- 9. SOAL 4 -->
 <section>
   <span class="chip">Perintah 4 · scikit-learn</span>
-  <h2>Regresi Linear — Harga Padi</h2>
+  <h2>Regresi Linear — Harga Beras <span class="muted" style="font-size:.45em">data asli</span></h2>
   <hr class="bar">
   <div class="grid cols-2">
     <figure>
-      <img src="../outputs/soal4_regresi.png" alt="Regresi linear" style="max-height:48vh">
-      <figcaption>garis terbaik menembus titik data</figcaption>
+      <img src="../outputs/soal4_regresi.png" alt="Regresi linear harga beras" style="max-height:48vh">
+      <figcaption>49 bulan · WFP/HDX · rata-rata nasional beras medium (Rp/kg)</figcaption>
     </figure>
     <div>
-      <p style="font-size:.85em">Cari garis \(y=a\cdot tahun+b\) yang paling dekat ke semua titik,
-        lalu ekstrapolasi.</p>
-      <p class="big-num">R² 0.99</p>
-      <p class="muted" style="font-size:.78em">naik ±Rp 341/tahun</p>
-      <p class="mono" style="font-size:.7em;line-height:1.6;margin-top:.4em">
-        2025 → Rp 7.473<br>2026 → Rp 7.814<br>2027 → Rp 8.155</p>
+      <p style="font-size:.8em">Data <b>asli bulanan</b> (Jan 2022–Jan 2026) dari
+        <span class="accent">WFP/HDX</span>.</p>
+      <div class="card" style="padding:.6em .8em">
+        <p class="eyebrow" style="margin-bottom:.2em">Formula Least Squares</p>
+        <p style="font-size:.8em;margin:.1em 0">\( a=\dfrac{\sum(x_i-\bar x)(y_i-\bar y)}{\sum(x_i-\bar x)^2},\;\; b=\bar y-a\bar x \)</p>
+        <p class="mono accent" style="font-size:.72em;margin:.3em 0 0">harga = 108.78·bulan + 11339.98</p>
+      </div>
+      <p class="mono" style="font-size:.74em;margin-top:.5em"><b>R² 0.94</b> · +Rp 109/bulan ·
+        manual = sklearn ✅</p>
+      <p class="mono muted" style="font-size:.66em;line-height:1.5;margin-top:.3em">
+        Feb 2026 → Rp 16.670 · Jul 2026 → Rp 17.214</p>
     </div>
   </div>
 </section>
 
 <!-- 10. SOAL 5 -->
 <section>
-  <span class="chip">Perintah 5 · Keras / TensorFlow</span>
-  <h2>Neural Network — Framework</h2>
+  <span class="chip">Perintah 5 · from scratch</span>
+  <h2>Neural Network <i>from Scratch</i> <span class="muted" style="font-size:.45em">Chapter 7–8</span></h2>
   <hr class="bar">
   <div class="grid cols-2 top">
     <div>
-      <p style="font-size:.82em">Kasus ikan (Perintah 2) dibangun ulang dengan <b>Keras</b>.
-        Forward + backward dihitung <b>otomatis</b> (autodiff) — kita cukup mendefinisikan layer.</p>
-      <pre><code>model = Sequential([
-  Dense(8, activation='relu'),
-  Dense(3, activation='softmax'),
-])</code></pre>
-      <p class="mono accent" style="font-size:.82em;margin-top:.6em">→ akurasi 100% · loss 0.002</p>
+      <p style="font-size:.8em">Chapter 8 buku = <i>"NN from scratch with Python"</i> →
+        ditulis <b>manual NumPy, tanpa TensorFlow/Keras</b> (gaya <span class="accent">feed_forward
+        → backpropagation → update_weights</span>). Kasus ikan (Perintah 2) sebagai
+        <b>MLP berlapis tersembunyi</b>.</p>
+      <p class="mono accent" style="font-size:.8em;margin-top:.4em">2 → 6 → 3 (sigmoid kedua layer)<br>error = T − ŷ · α=0.05 · akurasi 100%</p>
     </div>
     <div>
-      <p class="eyebrow" style="margin-bottom:.2em">Manual vs Framework</p>
+      <p class="eyebrow" style="margin-bottom:.2em">Perceptron → MLP</p>
       <pre class="mermaid">
 flowchart TB
-    M["Manual (Perintah 1, 2)<br/>turunkan gradien sendiri"] --> P["paham mesinnya"]
-    K["Keras (Perintah 5)<br/>autodiff + optimizer Adam"] --> Q["cepat &amp; praktis"]
-    style P fill:#0e2a22,color:#7CF6C3
-    style Q fill:#CDFB45,color:#000
+    A["P1-2: perceptron"] --> B["pola linear"]
+    C["P5: MLP + hidden"] --> D["pola non-linear"]
+    style B fill:#3a2a00,color:#fff
+    style D fill:#CDFB45,color:#000
       </pre>
     </div>
   </div>
-  <p class="note">Esensi loop training identik dengan Perintah 1 — Keras hanya menyembunyikan derivasi gradiennya.</p>
+  <p class="note">Backprop dirambatkan <b>manual</b> melewati 2 lapisan (chain rule) — tanpa framework.</p>
 </section>
 
 <!-- 11. REFERENSI -->
@@ -310,7 +313,7 @@ flowchart TB
     <tr><td>1 &amp; 2</td><td>Forward &amp; Backward Propagation</td><td>Pertemuan 3, 5, 6</td></tr>
     <tr><td>3</td><td>Array / operasi matriks</td><td>Aljabar linear</td></tr>
     <tr><td>4</td><td>Regresi Linear (Sklearn)</td><td>Chapter 6</td></tr>
-    <tr><td>5</td><td>Neural Network (Keras)</td><td>Chapter 7–8</td></tr>
+    <tr><td>5</td><td>Neural Network (MLP from scratch)</td><td>Chapter 7–8</td></tr>
   </table>
   <p class="note" style="margin-top:.6em">Sumber: <i>Deep Learning For Dummies</i> · structilmy.com ·
     Samuel Sena (Medium) · e-Learning Budi Luhur</p>
@@ -333,6 +336,7 @@ flowchart TB
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>
   mermaid.initialize({ startOnLoad:false, theme:'dark', securityLevel:'loose',
+    htmlLabels:false, flowchart:{ htmlLabels:false },   // pakai SVG <text> -> tak terpotong CSS reveal
     themeVariables:{
       primaryColor:'#111311', primaryBorderColor:'#CDFB45', primaryTextColor:'#EDEFEA',
       lineColor:'#9AA29A', secondaryColor:'#0A0B0A', tertiaryColor:'#0A0B0A',
@@ -342,6 +346,9 @@ flowchart TB
   });
   Reveal.initialize({ hash:true, transition:'slide', controlsColor:'#CDFB45',
     center:false, width:1280, height:720, margin:0.045, slideNumber:'c/t' }).then(function(){
+      // tunggu web-font siap supaya Mermaid mengukur lebar teks dengan benar (anti-terpotong)
+      return (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+  }).then(function(){
       return mermaid.run({ querySelector:'.reveal .mermaid' });
   }).then(function(){
       renderMathInElement(document.body, { delimiters:[

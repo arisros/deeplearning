@@ -29,11 +29,7 @@ echo "==> Smoke test import"
 "$VENV/bin/python" - <<'PY'
 import numpy, pandas, sklearn, matplotlib
 print("numpy", numpy.__version__, "| sklearn", sklearn.__version__, "| matplotlib", matplotlib.__version__)
-try:
-    import tensorflow as tf
-    print("tensorflow", tf.__version__, "OK")
-except Exception as e:
-    print("PERINGATAN: tensorflow gagal di-import:", e)
+print("Semua NN ditulis manual (NumPy) — tanpa TensorFlow.")
 PY
 
 echo "==> Selesai. Aktifkan dengan: source .venv/bin/activate"

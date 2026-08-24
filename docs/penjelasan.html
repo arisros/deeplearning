@@ -353,9 +353,9 @@ mindmap
     Perintah 3 Matriks
       NumPy jumlah kali transpose
     Perintah 4 Regresi Linear
-      scikit-learn harga padi
+      scikit-learn harga beras asli WFP
     Perintah 5 Neural Network
-      Keras TensorFlow
+      MLP from scratch NumPy
     Perintah 6 Acuan buku
 ```
 
@@ -398,47 +398,60 @@ flowchart LR
 
 > **Analogi transpose:** memutar tabel 90° — yang tadinya baris jadi kolom.
 
-### Perintah 4 — Regresi Linear (Prediksi Harga Padi)
-Bukan klasifikasi (memilih kelas), tapi **prediksi angka** (harga). Kita cari **garis lurus
-terbaik** yang melewati titik-titik data harga padi tiap tahun, lalu pakai garis itu untuk
-menebak harga tahun depan. Pakai library **scikit-learn** (`LinearRegression`).
+### Perintah 4 — Regresi Linear (Prediksi Harga Beras, data asli)
+Bukan klasifikasi (memilih kelas), tapi **prediksi angka** (harga). Kita pakai **data asli**:
+rata-rata nasional **harga eceran beras** per **bulan** (Jan 2022–Jan 2026, Rp/kg) dari
+**WFP/HDX** (file `data/harga_beras.csv`). Kita cari **garis lurus terbaik** yang melewati
+titik-titik harga, lalu memperpanjang garis untuk menebak harga bulan-bulan berikutnya.
+Library **scikit-learn** (`LinearRegression`).
 
 ```mermaid
 flowchart LR
-    A["Data: tahun → harga<br/>(titik-titik)"] --> B["Cari garis lurus terbaik<br/>y = a·tahun + b"]
-    B --> C["Pakai garis untuk<br/>prediksi 2025–2027"]
+    A["Data ASLI WFP<br/>bulan → harga beras"] --> B["Cari garis lurus terbaik<br/>y = a·bulan + b"]
+    B --> C["Prediksi 6 bulan<br/>ke depan (s.d. Jul 2026)"]
     style C fill:#CDFB45,color:#000
 ```
 
-**R² = 0.99** artinya garis sangat pas dengan data (1.0 = sempurna).
+**Rumus garisnya (Least Squares):** `harga = a · bulan + b`, dengan
 
-> **Analogi:** menggambar satu garis lurus menembus kerumunan titik agar "sedekat mungkin"
-> ke semuanya, lalu memperpanjang garis itu untuk meramal masa depan.
+$$a = \frac{\sum (x_i-\bar x)(y_i-\bar y)}{\sum (x_i-\bar x)^2}, \qquad b = \bar y - a\,\bar x$$
 
-### Perintah 5 — Neural Network dengan Keras
-Perintah 1 & 2 kita tulis **manual** supaya paham mesinnya. Di dunia nyata, orang pakai
-**framework** seperti **Keras/TensorFlow** yang sudah menyediakan forward+backward otomatis.
-Perintah ini membangun ulang kasus ikan (perintah 2) hanya dengan beberapa baris:
+Di notebook, `a` dan `b` **dihitung manual dengan rumus ini** lalu dibuktikan **sama persis**
+dengan hasil `sklearn` (lewat `assert`). Hasilnya: `harga = 108.78·bulan + 11339.98`,
+**R² ≈ 0.94** (garis cukup pas; tidak sempurna karena harga asli ber-fluktuasi),
+tren naik **±Rp 109/bulan**.
 
-```python
-Sequential([
-    Dense(8, activation='relu'),    # lapisan tersembunyi 8 neuron
-    Dense(3, activation='softmax')  # 3 output (3 jenis ikan)
-])
-```
+> **Analogi:** menggambar satu garis lurus menembus kerumunan titik harga asli agar "sedekat
+> mungkin" ke semuanya (itulah yang dicari rumus least-squares), lalu memperpanjang garis untuk
+> meramal beberapa bulan ke depan.
+
+### Perintah 5 — Neural Network *from Scratch* (Chapter 7–8)
+Di buku *Deep Learning For Dummies*, **Chapter 7** (perceptron) & **Chapter 8**
+("Building a Basic Neural Network") membangun NN **dari nol dengan Python** — *bukan* framework
+(kode resmi penulis: `DL4D_08_NN_From_Scratch.ipynb`). Jadi perintah 5 ditulis **manual dengan
+NumPy, tanpa TensorFlow/Keras**.
+
+Bedanya dengan Perintah 1 & 2: di sana cuma **1 layer** (perceptron). Di sini kita tambah
+**hidden layer** → jadi **Multi-Layer Perceptron (MLP)** yang bisa menangkap pola **non-linear**.
 
 ```mermaid
 flowchart LR
-    A["Manual (Perintah 1,2)<br/>tulis sendiri tiap rumus"] --> B["Paham cara kerja"]
-    C["Keras (Perintah 5)<br/>panggil fungsi siap pakai"] --> D["Cepat & praktis"]
+    A["Perintah 1 & 2<br/>perceptron (1 layer)"] --> B["pola linear saja"]
+    C["Perintah 5<br/>MLP + hidden layer"] --> D["pola non-linear"]
     style B fill:#7CF6C3,color:#000
     style D fill:#CDFB45,color:#000
 ```
 
+Arsitektur: **2 → 6 → 3**, **sigmoid di kedua layer** (mengikuti gaya referensi Bab 8 /
+`daniel.py`: fungsi `feed_forward` → `backpropagation` → `update_weights`). Backprop dihitung
+**manual** melewati 2 lapisan: error output `e₂ = T − ŷ`, lalu dirambatkan mundur ke hidden.
+Update bobot `W += α·(inputᵀ·δ)` dengan `α = 0.05`, dilatih ~30.000 epoch.
+Hasil: **akurasi 100%**.
+
 Tambahan istilah:
 - **Hidden layer**: lapisan di tengah → membuat JST bisa belajar pola lebih rumit ("deep").
-- **ReLU**: fungsi aktivasi modern (jika negatif jadi 0, jika positif tetap) — lebih cepat dari sigmoid.
-- **Softmax**: seperti sigmoid tapi untuk banyak kelas; total keyakinan semua kelas = 1 (100%).
+- **One-hot**: 3 kelas ditulis `[1,0,0]`/`[0,1,0]`/`[0,0,1]`; prediksi = output sigmoid tertinggi (`argmax`).
+- **sigmoid_prime** `σ'(s) = s(1−s)`: turunan sigmoid, dipakai menghitung delta saat backprop.
 
 ### Perintah 6 — Acuan (bukan program)
 Perintah 6 **bukan program** — hanya arahan: *"Keseluruhan Chapter mengacu dari Buku Deep
@@ -454,9 +467,9 @@ Kalau diminta menjelaskan saat demo, cukup kalimat ini:
 > "JST itu seperti **murid yang belajar menebak**. Ia **menebak** (forward), diukur
 > **seberapa salah** (error), lalu **guru mengoreksi** dan ia memperbaiki **bobot**-nya
 > (backward). Diulang ribuan kali (epoch) sampai tebakannya benar. Perintah 1 & 2 saya tulis
-> **manual** agar terlihat mesinnya; Perintah 5 pakai **Keras** versi praktisnya. Perintah 3 dasar
-> **matriks** yang jadi tulang punggung JST, dan Perintah 4 **regresi linear** untuk memprediksi
-> angka (harga padi)."
+> **manual** dengan NumPy; Perintah 5 versi **TensorFlow manual** (tanpa Keras) dari kasus yang
+> sama. Perintah 3 dasar **matriks** yang jadi tulang punggung JST, dan Perintah 4 **regresi
+> linear** untuk memprediksi **harga beras asli** (data WFP) beberapa bulan ke depan."
 
 ```mermaid
 flowchart LR

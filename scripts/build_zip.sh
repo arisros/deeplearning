@@ -8,11 +8,12 @@ cd "$(dirname "$0")/.."
 
 ZIP="UTS_DeepLearning_ArisKurniawan_2311510438.zip"
 
-# File yang BOLEH dikumpulkan (source code inti saja)
+# File yang BOLEH dikumpulkan (source code inti + data asli yang dipakai program)
 FILES=(
   "uts_deep_learning.ipynb"
   "requirements.txt"
   "README.md"
+  "data/harga_beras.csv"
 )
 
 echo "==> Verifikasi file submission ada"

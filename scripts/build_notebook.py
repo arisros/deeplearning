@@ -9,6 +9,10 @@ kemudian eksekusi dengan ./scripts/run.sh
 Catatan: file ini adalah ARTIFACT DEVELOPMENT (tidak ikut dikumpulkan).
 """
 import nbformat as nbf
+import pathlib
+
+# Data harga beras asli (WFP/HDX) dibaca saat build & ditanam sebagai fallback di notebook.
+CSV_BERAS_TEXT = (pathlib.Path(__file__).resolve().parent.parent / "data" / "harga_beras.csv").read_text().strip()
 
 nb = nbf.v4.new_notebook()
 cells = []
@@ -32,8 +36,8 @@ di **Google Colab** (tinggal upload & Run All).
 | 1 | Forward & Backward Propagation (data batuan) | Jaringan Syaraf Tiruan **from-scratch** (NumPy) |
 | 2 | Forward & Backward Propagation (data ikan) | JST **from-scratch** (NumPy) + normalisasi |
 | 3 | Operasi Array / Matriks | NumPy |
-| 4 | Regresi Linear (prediksi harga padi) | scikit-learn |
-| 5 | Neural Network (studi kasus no.2) | **Keras / TensorFlow** |
+| 4 | Regresi Linear (prediksi harga beras, **data asli WFP**) | scikit-learn |
+| 5 | Neural Network (MLP, studi kasus no.2) | **from-scratch** (NumPy, 2→6→3 sigmoid, gaya Bab 8) |
 | 6 | *(arahan acuan — bukan program)* | semua materi dari *Deep Learning For Dummies* |
 
 > **Konsep inti (perintah 1 & 2):** *"Hasil Backward Propagation dipakai kembali pada
@@ -324,43 +328,129 @@ print("\nVerifikasi (A @ C)ᵀ == Cᵀ @ Aᵀ :",
 # ============================================================ PERINTAH 4
 md(r"""
 ---
-## Perintah 4 — Regresi Linear: Prediksi Harga Padi (scikit-learn)
+## Perintah 4 — Regresi Linear: Prediksi Harga Beras (scikit-learn)
 
-Studi kasus *Chapter 6*: memprediksi **harga padi (gabah) per kg** tahun mendatang dari
-data historis. Dataset dibuat bebas (kreasi sendiri), lalu diterapkan **Regresi Linear**
-dengan library **Sklearn**.
+Studi kasus *Chapter 6*. **Data asli (bukan karangan):** rata-rata nasional
+**harga eceran beras kualitas medium per bulan**, **Januari 2022 – Januari 2026** (Rp/kg),
+bersumber dari **WFP Food Prices** via **Humanitarian Data Exchange (HDX)** — hasil agregasi
+ratusan pasar di Indonesia. Diterapkan **Regresi Linear** (library **Sklearn**) untuk
+memodelkan tren dan memprediksi harga **beberapa bulan ke depan**.
+
+**Formula Regresi Linear (Least Squares):** model garis lurus
+
+$$\hat{y} = a\,x + b$$
+
+dengan koefisien dihitung dari rumus *ordinary least squares*:
+
+$$a = \frac{\sum_i (x_i-\bar{x})(y_i-\bar{y})}{\sum_i (x_i-\bar{x})^2}, \qquad b = \bar{y} - a\,\bar{x}$$
+
+dan kualitas kecocokan diukur dengan koefisien determinasi:
+
+$$R^2 = 1 - \frac{\sum_i (y_i-\hat{y}_i)^2}{\sum_i (y_i-\bar{y}_i)^2}$$
+
+> Di bawah, perhitungan **dibreakdown langkah demi langkah tanpa library regresi**: hitung
+> rata-rata → tabel tiap suku `(xᵢ−x̄)(yᵢ−ȳ)` & `(xᵢ−x̄)²` → jumlahkan → **substitusikan angka**
+> ke rumus `a` & `b` → `R²` → prediksi. `sklearn.LinearRegression` hanya dipakai di akhir sebagai
+> **verifikasi** (`assert` hasil manual == library), sesuai perintah soal. `x`=indeks bulan, `y`=harga.
+>
+> **Sumber CSV:** `data/harga_beras.csv` — diolah dari
+> [WFP / HDX](https://data.humdata.org/dataset/wfp-food-prices-for-indonesia)
+> (commodity *Rice, medium quality*, pricetype *Retail*, currency *IDR*).
 """)
 
-code(r'''
+code(('''
+import pandas as pd, io
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import r2_score
 
-# Dataset kreasi: harga gabah (Rp/kg) tahun 2015-2024
-tahun = np.array([2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024])
-harga = np.array([4200, 4500, 4700, 5100, 5300, 5600, 6000, 6400, 6900, 7300])
+# Data harga beras ASLI (WFP/HDX). Baca CSV lokal; jika file tidak ada (mis. di Google Colab
+# tanpa meng-upload folder data/), otomatis pakai salinan tertanam agar notebook tetap jalan.
+CSV_BERAS = """__CSV_BERAS__"""
+try:
+    beras = pd.read_csv("data/harga_beras.csv")
+    sumber = "data/harga_beras.csv (lokal)"
+except FileNotFoundError:
+    beras = pd.read_csv(io.StringIO(CSV_BERAS))
+    sumber = "data tertanam (fallback)"
 
-X = tahun.reshape(-1, 1)          # sklearn butuh fitur 2D
-model = LinearRegression().fit(X, harga)
+beras["tanggal"] = pd.to_datetime(beras["tanggal"])
+beras = beras.sort_values("tanggal").reset_index(drop=True)
+beras["bulan_ke"] = np.arange(len(beras))      # fitur waktu numerik: 0,1,2,...
+print("Sumber:", sumber, "| jumlah bulan:", len(beras))
+print(beras[["tanggal", "harga_idr_per_kg"]].head(3).to_string(index=False))
 
-print("Koefisien (kemiringan):", round(model.coef_[0], 2), "Rp/tahun")
-print("Intercept             :", round(model.intercept_, 2))
-print("R^2                   :", round(r2_score(harga, model.predict(X)), 4))
+x = beras["bulan_ke"].values.astype(float)   # fitur: indeks bulan 0,1,2,...
+y = beras["harga_idr_per_kg"].values.astype(float)
 
-# Prediksi 3 tahun ke depan
-masa_depan = np.array([[2025], [2026], [2027]])
-for th, hg in zip(masa_depan.ravel(), model.predict(masa_depan)):
-    print(f"Prediksi harga padi tahun {th}: Rp {hg:,.0f}/kg")
-''')
+# ===================================================================
+# BREAKDOWN MANUAL (tanpa library regresi) — perlihatkan rumus bekerja
+# ===================================================================
+n = len(x)
+x_mean, y_mean = x.mean(), y.mean()
+dx, dy = x - x_mean, y - y_mean          # simpangan tiap titik dari rata-rata
+prod, dx2 = dx * dy, dx ** 2
+
+print(f"Jumlah data n      = {n}")
+print(f"rata-rata x (bulan)= {x_mean:.2f}")
+print(f"rata-rata y (harga)= {y_mean:,.2f}\\n")
+
+# Tabel rincian tiap suku rumus (tampilkan 5 baris pertama)
+rincian = pd.DataFrame({
+    "x": x.astype(int), "y": y.astype(int),
+    "x-mx": dx.round(1), "y-my": dy.round(0),
+    "(x-mx)(y-my)": prod.round(0), "(x-mx)^2": dx2.round(1),
+})
+print("Rincian per bulan (5 baris pertama dari", n, "baris):")
+print(rincian.head(5).to_string(index=False))
+print(f"  ... (lanjut sampai bulan ke-{n-1})\\n")
+
+# Jumlahkan kolom -> pembilang & penyebut rumus
+S_prod, S_dx2 = prod.sum(), dx2.sum()
+print(f"Sigma (x-mx)(y-my) = {S_prod:,.2f}   <- pembilang")
+print(f"Sigma (x-mx)^2     = {S_dx2:,.2f}   <- penyebut\\n")
+
+# Masukkan ANGKA ke rumus least squares
+a = S_prod / S_dx2
+b = y_mean - a * x_mean
+print("Substitusi ke rumus:")
+print(f"  a = Sigma(x-mx)(y-my) / Sigma(x-mx)^2 = {S_prod:,.2f} / {S_dx2:,.2f} = {a:.4f}")
+print(f"  b = y_mean - a*x_mean = {y_mean:,.2f} - ({a:.4f})({x_mean:.2f}) = {b:.4f}\\n")
+print(f">>> PERSAMAAN REGRESI:  harga = {a:.2f} * bulan + {b:.2f}\\n")
+
+# R^2 dirinci
+y_hat = a * x + b
+ss_res, ss_tot = np.sum((y - y_hat) ** 2), np.sum((y - y_mean) ** 2)
+r2_manual = 1 - ss_res / ss_tot
+print(f"SS_res = Sigma(y-yhat)^2 = {ss_res:,.0f}")
+print(f"SS_tot = Sigma(y-ymean)^2 = {ss_tot:,.0f}")
+print(f"R^2 = 1 - SS_res/SS_tot = 1 - {ss_res:,.0f}/{ss_tot:,.0f} = {r2_manual:.4f}\\n")
+
+# Prediksi: substitusi nilai bulan ke persamaan (lihat angkanya)
+last = int(x[-1])
+future_idx = np.arange(last + 1, last + 7)
+future_date = pd.date_range(beras["tanggal"].iloc[-1], periods=7, freq="MS")[1:]
+print("Prediksi 6 bulan ke depan (substitusi ke persamaan):")
+for d, xi in zip(future_date, future_idx):
+    print(f"  {d.strftime('%b %Y')} (x={xi}): harga = {a:.2f}*{xi} + {b:.2f} = Rp {a*xi+b:,.0f}/kg")
+
+# ===================================================================
+# VERIFIKASI dengan sklearn (soal: 'diterapkan dengan library Sklearn')
+# ===================================================================
+model = LinearRegression().fit(x.reshape(-1, 1), y)
+assert np.allclose([a, b], [model.coef_[0], model.intercept_])
+print(f"\\n[Verifikasi sklearn] coef_={model.coef_[0]:.4f}, intercept_={model.intercept_:.4f}, "
+      f"R^2={r2_score(y, model.predict(x.reshape(-1,1))):.4f}  ->  COCOK dengan hitungan manual ✅")
+''').replace("__CSV_BERAS__", CSV_BERAS_TEXT))
 
 code(r'''
-plt.figure(figsize=(7, 4))
-plt.scatter(tahun, harga, color="#dc2626", label="Data historis")
-garis_x = np.arange(2015, 2028).reshape(-1, 1)
-plt.plot(garis_x, model.predict(garis_x), color="#2563eb", label="Garis regresi")
-plt.scatter(masa_depan.ravel(), model.predict(masa_depan),
-            color="#16a34a", marker="*", s=200, label="Prediksi 2025-2027", zorder=5)
-plt.title("Perintah 4 — Regresi Linear Harga Padi")
-plt.xlabel("Tahun"); plt.ylabel("Harga (Rp/kg)")
+plt.figure(figsize=(8, 4))
+plt.scatter(beras["tanggal"], y, s=20, color="#dc2626", label="Harga aktual (WFP)")
+plt.plot(beras["tanggal"], a * x + b, color="#2563eb",
+         label=f"Garis regresi: y = {a:.1f}x + {b:.0f}")
+plt.scatter(future_date, a * future_idx + b,
+            color="#16a34a", marker="*", s=180, label="Prediksi 6 bulan", zorder=5)
+plt.title("Perintah 4 — Regresi Linear Harga Beras (data WFP, 2022–2026)")
+plt.xlabel("Bulan"); plt.ylabel("Harga (Rp/kg)")
 plt.legend(); plt.grid(alpha=.3); plt.tight_layout()
 plt.savefig("outputs/soal4_regresi.png", dpi=120)
 plt.show()
@@ -370,52 +460,83 @@ print("Tersimpan: outputs/soal4_regresi.png")
 # ============================================================ PERINTAH 5
 md(r"""
 ---
-## Perintah 5 — Neural Network dengan Keras / TensorFlow
+## Perintah 5 — Neural Network *from Scratch* (Chapter 7–8)
 
-Studi kasus **no.2 (klasifikasi jenis ikan)** dibangun ulang memakai framework **Keras**
-(materi *Chapter 7–8*). Berbeda dengan Perintah 2 yang ditulis manual, di sini kita pakai
-`Sequential` + layer `Dense`, dengan **hidden layer** dan aktivasi **softmax** di output.
+Mengikuti pendekatan **"Neural Network from scratch"** (Chapter 8 buku *Deep Learning For
+Dummies*; notebook resmi penulis `DL4D_08_NN_From_Scratch.ipynb`): jaringan dilatih **manual
+dengan NumPy**, tersusun atas fungsi `feed_forward` → `backpropagation` → `update_weights`,
+**tanpa TensorFlow/Keras**.
+
+Studi kasus **no.2 (jenis ikan)**. Karena ada **2 fitur** & **3 kelas** → arsitektur
+**2 → 6 → 3**, dengan **sigmoid di kedua layer** (output = 3 neuron sigmoid + label *one-hot*,
+prediksi diambil dari `argmax`). Beda dari Perintah 1 & 2 (perceptron 1 layer): adanya
+**hidden layer** membuat model bisa menangkap pola **non-linear**.
+
+**Rumus inti** (sama seperti Perintah 1/2, tetapi dirambatkan **2 lapis**):
+
+- output : $e_2 = T - \hat{y}$ , $\;\delta_2 = e_2 \cdot \sigma'(\hat{y})$
+- hidden : $\delta_1 = (\delta_2 \cdot W_2^{\mathsf T}) \cdot \sigma'(a_1)$
+- update : $W \mathrel{+}= \alpha \cdot (\text{input}^{\mathsf T} \cdot \delta)$ , dengan $\alpha = 0.05$
 """)
 
 code(r'''
-import tensorflow as tf
-from tensorflow import keras
-from tensorflow.keras import layers
+# Neural Network FROM SCRATCH (NumPy), gaya Bab 8 — tanpa TensorFlow/Keras.
+def sigmoid_prime(s):                 # turunan sigmoid; s = sigmoid(z)
+    return s * (1 - s)
 
-tf.random.set_seed(42)
+def create_architecture(n_in, n_hidden, n_out, seed=42):
+    np.random.seed(seed)
+    # inisialisasi bobot ~ randn / sqrt(fan_in); tanpa bias (mengikuti referensi)
+    W1 = np.random.randn(n_in, n_hidden)  / np.sqrt(n_in)
+    W2 = np.random.randn(n_hidden, n_out) / np.sqrt(n_hidden)
+    return [W1, W2]
 
-# Pakai data ikan yang sudah dinormalisasi dari Perintah 2
-X_tf = X_ikan.astype("float32")
-y_tf = y_ikan.astype("int32")        # label integer 0,1,2
+def feed_forward(X, weights):
+    a1 = sigmoid(X  @ weights[0])     # hidden layer
+    a2 = sigmoid(a1 @ weights[1])     # output layer
+    return a1, a2
 
-model_nn = keras.Sequential([
-    layers.Input(shape=(2,)),
-    layers.Dense(8, activation="relu"),
-    layers.Dense(3, activation="softmax"),
-])
-model_nn.compile(optimizer=keras.optimizers.Adam(0.05),
-                 loss="sparse_categorical_crossentropy",
-                 metrics=["accuracy"])
-model_nn.summary()
+def backpropagation(a1, a2, weights, T):
+    e2 = T - a2                       # error output
+    d2 = e2 * sigmoid_prime(a2)       # delta output
+    e1 = d2 @ weights[1].T            # error hidden
+    d1 = e1 * sigmoid_prime(a1)       # delta hidden
+    return e2, d1, d2
 
-history = model_nn.fit(X_tf, y_tf, epochs=300, verbose=0)
-loss, acc = model_nn.evaluate(X_tf, y_tf, verbose=0)
-print(f"\nLoss akhir: {loss:.4f} | Akurasi: {acc*100:.0f}%")
+def update_weights(X, a1, d1, d2, weights, alpha):
+    weights[1] = weights[1] + alpha * (a1.T @ d2)
+    weights[0] = weights[0] + alpha * (X.T  @ d1)
+    return weights
 
-prob = model_nn.predict(X_tf, verbose=0)
+# Data ikan ternormalisasi (dari Perintah 2) + target one-hot 3 kelas
+T_oh = np.eye(3)[y_ikan]
+weights = create_architecture(n_in=2, n_hidden=6, n_out=3, seed=42)
+
+alpha, epochs, hist = 0.05, 30000, []
+for j in range(epochs + 1):
+    a1, a2 = feed_forward(X_ikan, weights)
+    e2, d1, d2 = backpropagation(a1, a2, weights, T_oh)
+    weights = update_weights(X_ikan, a1, d1, d2, weights, alpha)
+    hist.append(np.mean(np.abs(e2)))             # rata-rata |error| utk grafik
+    if j % 5000 == 0:
+        print(f"Epoch {j:5d} -> rata-rata |error|: {hist[-1]:.4f}")
+
+# Prediksi: ambil kelas dengan output sigmoid tertinggi (argmax)
+_, out = feed_forward(X_ikan, weights)
+pred = out.argmax(axis=1)
+print("\nArsitektur: 2 -> 6 -> 3 (sigmoid kedua layer) | alpha =", alpha)
+print("Prediksi akhir:")
 for k in range(len(X_ikan_raw)):
-    print(f"  Ikan#{k+1} {X_ikan_raw[k]} -> jenis {prob[k].argmax()+1} "
-          f"(target jenis {y_ikan[k]+1})")
+    print(f"  Ikan#{k+1} {X_ikan_raw[k]} -> jenis {pred[k]+1} (target jenis {y_ikan[k]+1})")
+print("Akurasi:", f"{(pred == y_ikan).mean()*100:.0f}%")
 ''')
 
 code(r'''
-fig, ax = plt.subplots(1, 2, figsize=(10, 4))
-ax[0].plot(history.history["loss"], color="#7c3aed")
-ax[0].set_title("Keras — Loss"); ax[0].set_xlabel("Epoch"); ax[0].grid(alpha=.3)
-ax[1].plot(history.history["accuracy"], color="#16a34a")
-ax[1].set_title("Keras — Akurasi"); ax[1].set_xlabel("Epoch"); ax[1].grid(alpha=.3)
-plt.suptitle("Perintah 5 — Training Neural Network (Keras)")
-plt.tight_layout()
+plt.figure(figsize=(7, 4))
+plt.plot(hist, color="#7c3aed")
+plt.title("Perintah 5 — Rata-rata Error MLP from Scratch (Data Ikan)")
+plt.xlabel("Epoch"); plt.ylabel("Rata-rata |error|")
+plt.grid(alpha=.3); plt.tight_layout()
 plt.savefig("outputs/soal5_training.png", dpi=120)
 plt.show()
 print("Tersimpan: outputs/soal5_training.png")
@@ -435,11 +556,12 @@ bersumber dari buku tersebut. Pemetaannya:
 | 1 & 2 | Forward & Backward Propagation, JST | Pertemuan 3, 5, 6 |
 | 3 | Array/Vektor & operasi matriks | Dasar aljabar linear |
 | 4 | Regresi Linear (Sklearn) | Chapter 6 |
-| 5 | Neural Network (Keras/TensorFlow) | Chapter 7–8 |
+| 5 | Neural Network *from scratch* (MLP, NumPy) | Chapter 7–8 |
 
 **Referensi tambahan:**
 - Contoh perhitungan backpropagation — structilmy.com
-- Pengenalan Deep Learning (TensorFlow/Keras) — Samuel Sena, Medium
+- *Deep Learning For Dummies* — kode penulis: `DL4D_08_NN_From_Scratch.ipynb`
+  (github.com/lmassaron/dl4dummies) → NN dari nol, dasar Perintah 5
 - e-Learning Budi Luhur (materi pertemuan 3, 5, 6)
 
 ---
